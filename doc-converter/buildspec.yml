@@ -1,0 +1,31 @@
+version: 0.2
+
+phases:
+  install:
+    runtime-versions:
+      docker: 20
+    commands:
+      - echo Logging in to Amazon ECR...
+      - aws ecr get-login-password --region ap-south-1 | docker login --username AWS --password-stdin 220749297293.dkr.ecr.ap-south-1.amazonaws.com
+
+  pre_build:
+    commands:
+      - echo Extracting source code...
+      - unzip doc-converter.zip -d source
+      - cd source/doc-converter
+
+  build:
+    commands:
+      - echo Building Docker image...
+      - docker build -t doc-converter:latest .
+      - docker tag doc-converter:latest 220749297293.dkr.ecr.ap-south-1.amazonaws.com/doc-converter:latest
+
+  post_build:
+    commands:
+      - echo Pushing Docker image to ECR...
+      - docker push 220749297293.dkr.ecr.ap-south-1.amazonaws.com/doc-converter:latest
+
+artifacts:
+  files:
+    - '**/*'
+
